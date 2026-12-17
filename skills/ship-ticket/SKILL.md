@@ -71,7 +71,7 @@ confirmed cause or successful reproduction. A bug report alone does not select l
    fixes settle, honoring its concrete capture-plan and tooling approval gates.
    Record its actual verdicts or a no-behavioral-claim not-applicable result;
    distinguish regression checks from falsifiable acceptance evidence. Do not turn
-   UNPROVEN into PROVEN to ship. With wave proof, hand the parent exact claims,
+   FAILED or UNPROVEN into PROVEN to ship. With wave proof, hand the parent exact claims,
    original base, candidate revision, build checks, artifacts, and pending capture
    approvals under `/prove`'s wave-proof rules; mark full proof pending
    integration. Deferral never becomes PROVEN by assertion. In lite mode, omit
