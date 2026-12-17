@@ -9,6 +9,7 @@ Make a small, dependency-free project that exercises the skill's hard parts, and
 - Plant problems that separate a careful run from a plausible one: a trap the skill should catch, a decoy it should leave alone, and at least one case where the obvious answer is wrong.
 - Verify every planted behavior on the fixture yourself before starting runs, and record the observed results in the key.
 - Write the answer key in a separate file the eval threads never see. List the expected outcome per planted problem, what counts as a fail, and process checks such as approval gates and leaving the user's checkout clean.
+- Keep the fixture out of the skill. When revising, never take examples from the fixture's planted problems; a skill that contains the answer key makes the next run measure nothing.
 - Add a section on over-prescription: which rules helped, which a strong model would have followed anyway, and which led it somewhere worse.
 
 ## Run one thread per model
