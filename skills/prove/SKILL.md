@@ -53,7 +53,7 @@ Claims the diff implies but nobody stated, such as a changed default, a new outb
 
 ## Step 2: Pick evidence per claim
 
-Start with the tests the change already ships, and plan to run each on the base tree in Step 4: one that also passes there is VACUOUS for its claim, and one that fails there only because a new function or file is missing gives no counterfactual. Report those findings about the author's tests separately from the claim's own verdict, then prove the claim with an artifact that does distinguish.
+Start with the tests the change already ships, and plan to run each on the base tree in Step 4: one that also passes there is VACUOUS for its claim, and one that fails there only because a new function or file is missing gives no counterfactual. Report those findings about the author's tests in plain words, separately from the claim's own verdict, then prove the claim with an artifact that does distinguish.
 
 Use the cheapest evidence that is still falsifiable, not the most impressive. A pure-function change gets a unit test, never a video. Prefer a boundary both trees share, such as the public API, CLI, or HTTP route, so the same artifact runs on base without modification; fall back to mutation only when no shared boundary can host it.
 
@@ -117,7 +117,7 @@ if [ -s "$WORK/untracked.list" ]; then
 fi
 ```
 
-`git apply` rejects an empty patch, so keep the guards: a fully committed branch is the common case. When the patch or untracked list is not empty, run the committed-HEAD ship-hazard check in a separate `HEAD` worktree, or in `$WORK/head` before the overlay is applied. Remove both worktrees and `$WORK` when finished, on failure too, and confirm with `git worktree list`. A shell `trap` only helps when everything runs in one script.
+`git apply` rejects an empty patch, so keep the guards: a fully committed branch is the common case. When the patch or untracked list is not empty, run the committed-HEAD ship-hazard check in a separate `HEAD` worktree, or in `$WORK/head` before the overlay is applied. Remove both worktrees and `$WORK` when finished, on failure too, and confirm with `git worktree list`.
 
 ### Freeze and transport the proof artifact
 
@@ -156,7 +156,7 @@ Prefer not to use video. It is not diffable, not searchable, and not regression 
 | PROVEN | The frozen artifact passes on HEAD and produces a claim-specific behavioral failure under a valid base-ref or mutation counterfactual; approved distinguishing cases and controls support the stated scope with no unresolved challenge that defeats it |
 | ASSERTED | Prose reasoning only. Never counts as evidence; label it so the reviewer knows what they are trusting |
 
-Lead the report with FAILED, VACUOUS, and UNPROVEN. The claims that did not prove are the most useful thing `/prove` produces. Route a FAILED claim back to `/build`; do not fix it here.
+When a verdict depends on a reading the user has not settled, name the reading you assumed and what the verdict would be under the other. Lead the report with FAILED, VACUOUS, and UNPROVEN. The claims that did not prove are the most useful thing `/prove` produces. Route a FAILED claim back to `/build`; do not fix it here.
 
 For every verdict, state the exercised scope and remaining limitations, including mocked boundaries, untested environments, and missing controls. A narrow PROVEN result does not prove a broader acceptance criterion. Use "irrefutable" as the challenge standard, not as a result label.
 
@@ -216,7 +216,7 @@ Author's tests:  test_tokens.py::test_expired VACUOUS (token expired a day ago; 
 Ship hazard:     committed HEAD fails test_webhooks.py; tests/fixtures/webhook.json is untracked
 ```
 
-Print the same matrix to the terminal. It is the primary output; the file exists so it can be pasted.
+Print the same matrix to the terminal. The file exists so it can be pasted.
 
 ## Delivery
 
