@@ -17,7 +17,7 @@ The normal order is `/build` → `/review-suite` → `/prove`: `/build` already 
 
 PROVEN applies only to the behavior, inputs, and environment exercised, not universal correctness or an untested "breaks nothing" promise.
 
-Every artifact needs a counterfactual: the exact same test, harness, script, input, and command run against a world without the implementation change. A test never seen failing, a screenshot with no "before", a single benchmark run: these are decorations. A missing test file, missing function, import error, setup failure, or absent dependency on the base tree is not a successful falsification; it says the comparison was invalid.
+Every artifact offered as proof that the change works needs a counterfactual: the exact same test, harness, script, input, and command run against a world without the implementation change. A test never seen failing, a screenshot with no "before", a single benchmark run: these are decorations. A missing test file, missing function, import error, setup failure, or absent dependency on the base tree is not a successful falsification; it says the comparison was invalid.
 
 ## When not to use
 
@@ -36,7 +36,7 @@ Default is branch-vs-main. Use `--against <ref>` to match the base selected for 
 
 If the target has no diff, report that and exit.
 
-The candidate is the working tree, but the PR ships the commits. When uncommitted or untracked files change behavior, for example a test that needs an untracked fixture, report a **ship hazard**: say what committed HEAD alone does differently. Checking it is part of the approved plan, not an extra capture.
+The candidate is the working tree, but the PR ships the commits. When uncommitted or untracked files change behavior, for example a test that needs an untracked fixture, report a **ship hazard**: say what committed HEAD alone does differently. Checking it is part of the approved plan, not an extra capture; run committed HEAD as committed, before any proof overlay, so the overlay cannot hide a missing file.
 
 ## Step 1: Claims
 
@@ -45,7 +45,7 @@ A claim is one falsifiable statement about behavior. "Rejects negative quantitie
 - If `.agentic/<slug>/plan.md` exists, preserve each acceptance criterion's wording and intent. Split a compound criterion into separately falsifiable claims, but keep a clause that preserves existing behavior ("and still accepts exactly the remaining stock") with its claim as a control. Mark vague or non-falsifiable criteria UNPROVEN rather than silently rewriting their promise.
 - Otherwise, infer only the claims needed to describe the diff.
 
-Confirm the claims with the user in one question before doing any work. With a plan, ask only about readings that would change a verdict, such as whether "exactly" means a whole-ID match or whether "remaining" includes earlier orders; skip the question when the criteria are unambiguous. Getting the claims wrong wastes the whole run.
+Read the plan and diff, then confirm the claims with the user in one question before capture. With a plan, ask only about readings that would change a verdict, such as whether "exactly" means a whole-ID match or whether "remaining" includes earlier orders; skip the question when the criteria are unambiguous. Getting the claims wrong wastes the whole run.
 
 For each claim, name the observable result, relevant input boundaries, environment, and exclusions. Distinguish the promised behavior from the subset an affordable check can establish. A narrower check does not silently narrow an acceptance criterion: retain the original as UNPROVEN unless the user approves the revised claim.
 
@@ -53,7 +53,7 @@ Claims the diff implies but nobody stated, such as a changed default, a new outb
 
 ## Step 2: Pick evidence per claim
 
-Start with the tests the change already ships. Run each on the base tree: one that also passes there is VACUOUS for its claim, and one that fails there only because a new function or file is missing gives no counterfactual. Report those findings about the author's tests separately from the claim's own verdict, then prove the claim with an artifact that does distinguish.
+Start with the tests the change already ships, and plan to run each on the base tree in Step 4: one that also passes there is VACUOUS for its claim, and one that fails there only because a new function or file is missing gives no counterfactual. Report those findings about the author's tests separately from the claim's own verdict, then prove the claim with an artifact that does distinguish.
 
 Use the cheapest evidence that is still falsifiable, not the most impressive. A pure-function change gets a unit test, never a video. Prefer a boundary both trees share, such as the public API, CLI, or HTTP route, so the same artifact runs on base without modification; fall back to mutation only when no shared boundary can host it.
 
@@ -79,7 +79,7 @@ For tests and executable harnesses, identify the **proof artifact** separately f
 
 ## Step 3: Propose the capture plan and wait
 
-**Capture nothing and install nothing before the user approves this plan.** Reading the diff and detecting available tooling are fine; producing artifacts is not.
+**Capture nothing and install nothing before the user approves this plan.** Reading the diff, detecting available tooling, and recording the checkout's starting state are fine; running checks and producing artifacts are not.
 
 Present one table covering every claim, then stop and wait. The user sees the tooling choice, cost, and external effects before any of it is spent: swapping a video for a transcript, redirecting a test away from a shared database, or dropping a claim is nearly free here and expensive afterwards.
 
