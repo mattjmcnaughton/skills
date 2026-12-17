@@ -24,10 +24,20 @@
 - Make side effects and approval boundaries explicit. A request for advice or an accepted recommendation does not itself authorize implementation, publishing, or destructive actions.
 - Use plain text without emojis. Do not add AI attribution to generated content, commits, or PRs unless requested.
 
+## Trust capable models
+
+Skills here run on strong models: Neon, Opus, and Sol class for most work, Fable and Astra class for hard problems. Write for that reader.
+
+- Spend words on what is specific to the skill: its contract with other skills, where its evidence comes from, when it stops, and its approval boundaries. Cut what a capable engineer already does unprompted.
+- State intent and the standard to meet instead of fixed numbers, formulas, or step scripts. "Enough runs to know the noise" beats "5 runs"; "rank by expected return and say why" beats a scoring formula. Keep an exact rule only where a wrong guess is costly or a contract depends on it.
+- Add a rule only for a failure you have seen or can name concretely. When a run goes wrong, fix the instruction that caused it; do not add a rule for every feedback request. Strong models asked for feedback tend to ask for more rules.
+- When revising, prefer loosening or deleting to adding. A revision that grows a skill should say what it buys.
+
 ## Verify changes
 
 - Re-read edited instructions for contradictions, broken references, and unintended changes to adjacent skills. Keep changes scoped to the requested behavior.
 - Check frontmatter, directory/name agreement, referenced paths, and symlink targets. For renames, search for stale names.
 - Run `git diff --check`. For executable changes, run the relevant scripts or tests against disposable inputs; never use shared data just to validate a skill.
 - For behavioral instruction changes, exercise representative conversations when practical, including a non-default or ambiguous case. Structural checks alone do not prove an agent follows the workflow; report what was and was not tested.
+- For a substantial new skill or rewrite, run the multi-model eval in `docs/evaluating-skills.md`.
 - Reload skills when the client supports it. Report separately whether changes are local, committed, pushed, or merged; a local reload does not update remote installations.
