@@ -117,6 +117,7 @@ Typical sequence: `/create-worktree` → `/prep` → `/build` → `/review-suite
 | `/run-wave` | Coordinate one bounded parallel batch, optional read-only prep ahead, and ticket- or wave-level proof | `/ship-ticket` and its dependencies |
 | `/run-waves` | Repeat waves within a finite selected ticket set, with limits and resumable progress | `/run-wave` and its dependencies |
 | `/give-update` | Read-only progress snapshot for a ticket or wave run: percentage complete, current work, blockers, and next action | — |
+| `/hill-climb` | Turn an objective into a measured metric (or a separate-agent judge as a fallback), survey techniques ranked by expected return, and run keep-or-revert experiments until an agreed end state, round limit, or plateau; hand kept wins to `/ship-ticket` (fix mode) or write detailed ticket drafts (ticket mode) | `/create-worktree`, the `ship-ticket` run contract; `/ship-ticket` or `/run-waves` for fix mode; `/imagine-simple` at a plateau |
 
 Install the full `ship-ticket` directory, including its shared permissions/recovery reference. Keep these three directories as siblings, as with the installers above. Review-suite uses the installed review lenses; install the relevant reviewers as described in its instructions.
 
@@ -198,6 +199,7 @@ skills/
 ├── fetch-context/SKILL.md
 ├── give-example/SKILL.md
 ├── give-update/SKILL.md
+├── hill-climb/SKILL.md
 ├── imagine-simple/SKILL.md
 ├── kaizen/SKILL.md
 ├── merge-pr/SKILL.md
