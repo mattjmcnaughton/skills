@@ -40,12 +40,12 @@ The candidate is the working tree, but the PR ships the commits. When uncommitte
 
 ## Step 1: Claims
 
-A claim is one falsifiable statement about behavior. "Rejects negative quantities with a 422" is a claim; "improves validation" is not.
+A claim is one falsifiable statement about behavior. "Rejects a token that expired a second ago with 401" is a claim; "improves auth" is not.
 
-- If `.agentic/<slug>/plan.md` exists, preserve each acceptance criterion's wording and intent. Split a compound criterion into separately falsifiable claims, but keep a clause that preserves existing behavior ("and still accepts exactly the remaining stock") with its claim as a control. Mark vague or non-falsifiable criteria UNPROVEN rather than silently rewriting their promise.
+- If `.agentic/<slug>/plan.md` exists, preserve each acceptance criterion's wording and intent. Split a compound criterion into separately falsifiable claims, but keep a clause that preserves existing behavior ("and still allows the 100th request in the window") with its claim as a control. Mark vague or non-falsifiable criteria UNPROVEN rather than silently rewriting their promise.
 - Otherwise, infer only the claims needed to describe the diff.
 
-Read the plan and diff, then confirm the claims with the user in one question before capture. With a plan, ask only about readings that would change a verdict, such as whether "exactly" means a whole-ID match or whether "remaining" includes earlier orders; skip the question when the criteria are unambiguous. Getting the claims wrong wastes the whole run.
+Read the plan and diff, then confirm the claims with the user before capture. With a plan, ask only about readings that would change a verdict, such as whether "per user" means per account or per API key, or whether a limit counts a sliding or fixed window; put that question in the Step 3 approval rather than pausing twice, and skip it when the criteria are unambiguous. Getting the claims wrong wastes the whole run.
 
 For each claim, name the observable result, relevant input boundaries, environment, and exclusions. Distinguish the promised behavior from the subset an affordable check can establish. A narrower check does not silently narrow an acceptance criterion: retain the original as UNPROVEN unless the user approves the revised claim.
 
@@ -57,7 +57,7 @@ Start with the tests the change already ships, and plan to run each on the base 
 
 Use the cheapest evidence that is still falsifiable, not the most impressive. A pure-function change gets a unit test, never a video. Prefer a boundary both trees share, such as the public API, CLI, or HTTP route, so the same artifact runs on base without modification; fall back to mutation only when no shared boundary can host it.
 
-Before proposing capture, name a plausible wrong implementation or alternative explanation that could pass the initial check. Choose a distinguishing input, boundary case, or unaffected control that rules it out, deriving expected results from the requirement rather than the implementation. For example, a case-insensitive exact-match search can be wrong by matching substrings; a near-miss ID such as `ACME-010` tells the two apart.
+Before proposing capture, name a plausible wrong implementation or alternative explanation that could pass the initial check. Choose a distinguishing input, boundary case, or unaffected control that rules it out, deriving expected results from the requirement rather than the implementation. For example, a webhook signature check can be wrong by comparing only a prefix or by skipping verification when the header is missing; a truncated signature and a request with no header tell those apart from a correct check.
 
 Keep this challenge proportional: one focused before/after test may be enough. Add cases only to distinguish a named failure mode or support the claim's stated boundaries. A mocked boundary cannot establish a claim about the real dependency beyond it. Record remaining holes rather than compensating with more artifacts.
 
@@ -85,7 +85,7 @@ Present one table covering every claim, then stop and wait. The user sees the to
 
 | Claim | Evidence | Challenge / control | Tool | Counterfactual | Cost | Side effects |
 |---|---|---|---|---|---|---|
-| 1. Rejects quantity 0 | HTTP test | Reject-all bug: 1 and 2 still accepted on both trees | node --test, existing | artifact over base tree | seconds | in-memory store |
+| 1. Rejects expired tokens with 401 | Unit test | Reject-all bug: a token valid for another minute still accepted on both trees | pytest, existing | artifact over base tree | seconds | none |
 | 2. Banner renders on checkout | DOM text assertion | Wrong route: inspect checkout with a fixed fixture | agent-browser | same assertion on base | ~2 min, needs both dev servers | local fixture DB writes |
 | 3. Retry animation is smooth | Screencast | Define smoothness and observable timing first; otherwise UNPROVEN | **Playwright `recordVideo`, not installed** | base-tree run of same script | ~10 min plus a new dependency | browser download, local server |
 | 4. No SSO regression | none | No exercised SSO boundary | n/a | n/a | UNPROVEN, no test covers this path | n/a |
@@ -117,7 +117,7 @@ if [ -s "$WORK/untracked.list" ]; then
 fi
 ```
 
-`git apply` rejects an empty patch, so keep the guards: a fully committed branch is the common case. Remove both worktrees and `$WORK` when finished, on failure too, and confirm with `git worktree list`. A shell `trap` only helps when everything runs in one script.
+`git apply` rejects an empty patch, so keep the guards: a fully committed branch is the common case. When the patch or untracked list is not empty, run the committed-HEAD ship-hazard check in a separate `HEAD` worktree, or in `$WORK/head` before the overlay is applied. Remove both worktrees and `$WORK` when finished, on failure too, and confirm with `git worktree list`. A shell `trap` only helps when everything runs in one script.
 
 ### Freeze and transport the proof artifact
 
@@ -185,35 +185,35 @@ evidence/
 `EVIDENCE.md` leads with the matrix, then the author's-test findings and any ship hazard:
 
 ```
-Claim 3: GET /orders?customer=<id> matches the ID exactly, ignoring case
-  Scope:        local API, seeded ACME-01, ACME-010, BETA-07
-  Evidence:     prove.test.js (HTTP)
+Claim 2: webhook endpoint rejects requests whose signature does not match
+  Scope:        local server; valid, wrong-secret, truncated, and missing signatures
+  Evidence:     test_webhook_proof.py (integration)
   Artifact:     sha256:23a... (identical test + command on both trees)
-  Result:       HEAD -> customer=acme-01 returned [ACME-01, ACME-010], expected [ACME-01]
-  Verdict:      FAILED -- substring match; base returned [] (no case folding), so the
-                extra matches were introduced by this change
+  Result:       HEAD -> missing signature header returned 200, expected 401
+  Verdict:      FAILED -- verification is skipped when the header is absent; base also
+                returned 200, so the gap predates this change
 
-Claim 1: POST /orders rejects quantity 0 or less with 422
-  Scope:        local API with seeded data; quantities -1, 0, 1; not production
-  Evidence:     prove.test.js (HTTP)
+Claim 1: expired tokens are rejected with 401
+  Scope:        local API; tokens expired 1s and 1d ago, valid for 1 more minute; not production
+  Evidence:     test_auth_proof.py (integration)
   Artifact:     sha256:8e7... (identical test + command on both trees)
-  Falsified by: base ref a1b2c3d -> ASSERTION FAILED (quantity 0 returned 201, expected 422)
-  Challenge:    reject-all bug ruled out: 1 accepted on both trees
+  Falsified by: base ref a1b2c3d -> ASSERTION FAILED (token expired 1s ago returned 200, expected 401)
+  Challenge:    reject-all bug ruled out: valid token accepted on both trees
   Verdict:      PROVEN
 
-Claim 2: 30% faster under load
+Claim 3: 30% faster under load
   Evidence:     logs/bench.txt (repo harness, p50 412ms head vs 588ms base)
   Falsified by: same harness, both trees
   Verdict:      PROVEN (reported uncertainty excludes 0 for p50; p95 intervals
                 overlap, so a p95 claim would be UNPROVEN)
 
-Claim 5: order handling is more reliable overall
+Claim 4: login is more robust
   Evidence:     none -- no observable result or threshold
   Verdict:      UNPROVEN
 
-Author's tests:  test/orders.test.js VACUOUS (-1 already rejected on base);
-                 test/stock.test.js no counterfactual (isInStock missing on base)
-Ship hazard:     committed HEAD fails test/stock.test.js; test/fixtures/stock.json is untracked
+Author's tests:  test_tokens.py::test_expired VACUOUS (token expired a day ago; base already rejected it);
+                 test_webhooks.py::test_verify no counterfactual (verify_signature missing on base)
+Ship hazard:     committed HEAD fails test_webhooks.py; tests/fixtures/webhook.json is untracked
 ```
 
 Print the same matrix to the terminal. It is the primary output; the file exists so it can be pasted.
