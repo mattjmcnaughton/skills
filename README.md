@@ -98,7 +98,7 @@ The skills below compose into one flow: scope a task, build it, review it, ship 
 | `/build` | Execute or resume `plan.md`; preserve progress in `diary.md`; ask about checkpoint commits and TDD only when not recorded |
 | `/review-suite` | Run relevant quality, correctness, security, deployment-risk, and ship-hygiene lenses; dedupe findings and save risk assessments to `.agentic/review.md` |
 | `/resolve-review` | Plan and execute review fixes using the existing task plan; address clear issues, ask about ambiguous decisions, and record every finding's disposition |
-| `/prove` | Produce falsifiable evidence that the change does what it claims; falsify each artifact against the base tree; report PROVEN / VACUOUS / UNPROVEN per claim |
+| `/prove` | Produce falsifiable evidence that the change does what it claims; falsify each artifact against the base tree; report PROVEN / FAILED / VACUOUS / UNPROVEN per claim |
 | `/rehydrate` | Reload context from `plan.md` + `diary.md` after a `/clear` or interruption |
 | `/create-commit` | Conventional Commits message for staged changes (or a specified scope) |
 | `/create-pr` | Push the branch and open a GitHub PR with title/body derived from `plan.md` + `diary.md` |
